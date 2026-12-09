@@ -2,6 +2,13 @@
 
 For the separate vLLM 0.32 / SM101 qualification, MTP sweep, and concurrency measurements, see [the vLLM 0.32 report](docs/09-vllm032-sm101/README.md). Treat these separately from the historical llama.cpp results below.
 
+> 📌 **Active deployment upgraded to Qwen4-35B-A3B (2026-12-09)** — this repo (llama.cpp /
+> vLLM 0.32 / Qwen3.8 series) is **kept as a historical evaluation line**; its data and
+> methodology remain reference-worthy. The current active deployment on the local Thor hosts
+> (Qwen4-35B-A3B 256K multimodal + In-Flight Batching, CUDA 13.5 stack) lives in
+> **[isenlink/thor-edge-llm-cu13-trt](https://github.com/isenlink/thor-edge-llm-cu13-trt)**;
+> the standard-weight mirror is at **[ModelScope navyyang/qwen4-35b-a3b-thor-deploy](https://www.modelscope.cn/models/navyyang/qwen4-35b-a3b-thor-deploy)**.
+
 > 🚀 **Unified base · CUDA 13.2 shared base (2026-10-22)** — the common foundation for the
 > LLM / H3 / Image / vLLM lines; **all future deployments build on it**. Method credited to
 > [souyou233 (EnkiMa)](https://github.com/souyou233).

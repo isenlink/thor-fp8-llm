@@ -2,6 +2,12 @@
 
 本轮 vLLM 0.32 / SM101 独立测试、MTP 与并发验证见 [vLLM 0.32 优化记录](docs/09-vllm032-sm101/README.md)，与下方 llama.cpp 历史数据分别解读。
 
+> 📌 **现役部署已升级到 Qwen4-35B-A3B（2026-12-09）** — 本仓（llama.cpp / vLLM 0.32 /
+> Qwen3.8 系列）为**历史评测线保留**，其数据与方法论仍有参考价值。当前本地 Thor 主机群
+> 的现役部署（Qwen4-35B-A3B 256K 多模态 + In-Flight Batching，CUDA 13.5 栈）见
+> **[isenlink/thor-edge-llm-cu13-trt](https://github.com/isenlink/thor-edge-llm-cu13-trt)**；
+> 标准版权重镜像见 **[ModelScope navyyang/qwen4-35b-a3b-thor-deploy](https://www.modelscope.cn/models/navyyang/qwen4-35b-a3b-thor-deploy)**。
+
 > 🚀 **统一底座 · CUDA 13.2 共用底座（2026-10-22）** — LLM / H3 / Image / vLLM 四条部署线的共同基础，
 > **后续所有部署都基于此底座**。方法致谢 [souyou233 (EnkiMa)](https://github.com/souyou233)。
 >
