@@ -1,0 +1,128 @@
+{
+  "stack_id": "13.5.37-13.10.0.20",
+  "status": "validated",
+  "validated_on": "2026-12-09",
+  "target": {
+    "os": "linux",
+    "arch": "aarch64",
+    "triple": "aarch64-linux-gnu",
+    "sm": "110",
+    "note": "Thor 级 SoC（CUDA 13 栈口径 sm_110；CUDA 12.8 栈才报 sm_101）"
+  },
+  "host": {
+    "os": "linux",
+    "arch": "x86_64",
+    "compiler": "nvcc 13.5.37 (PyPI nvidia-cuda-nvcc 13.5.37) + aarch64-linux-gnu-g++"
+  },
+  "components": {
+    "cuda_cudart": "13.5.37",
+    "libcublas": "13.10.0.20",
+    "libcublasLt": "13.10.0.20",
+    "driver_shim": "620.52",
+    "cublas_headers": "13.10.0.20"
+  },
+  "source": {
+    "apt_repo": "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa",
+    "packages_index": "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/Packages.gz",
+    "pypi_index": "https://pypi.org/pypi"
+  },
+  "debs": [
+    {
+      "package": "cuda-cudart-13-5",
+      "version": "13.5.37-1",
+      "arch": "arm64",
+      "filename": "cuda-cudart-13-5_13.5.37-1_arm64.deb",
+      "sha256": "1327025987116841627af9cea6d8cc8311b51482f440a64a8174b7c96d3643fd",
+      "size": 192546,
+      "members": {
+        "libcudart.so.13.5.37": "./usr/local/cuda-13.5/targets/sbsa-linux/lib/libcudart.so.13.5.37"
+      }
+    },
+    {
+      "package": "libcublas-13-5",
+      "version": "13.10.0.20-1",
+      "arch": "arm64",
+      "filename": "libcublas-13-5_13.10.0.20-1_arm64.deb",
+      "sha256": "af658f7b12cf7917fd119106c7db4308e34403faabd13edc66d90aee0857fa67",
+      "size": 528950246,
+      "members": {
+        "libcublas.so.13.10.0.20": "./usr/local/cuda-13.5/targets/sbsa-linux/lib/libcublas.so.13.10.0.20",
+        "libcublasLt.so.13.10.0.20": "./usr/local/cuda-13.5/targets/sbsa-linux/lib/libcublasLt.so.13.10.0.20"
+      }
+    },
+    {
+      "package": "cuda-compat-orin-13-5",
+      "version": "13.5.47659993-1",
+      "arch": "arm64",
+      "filename": "cuda-compat-orin-13-5_13.5.47659993-1_arm64.deb",
+      "sha256": "0f2bdb9116700b155b6eb632afac7ee54c373326735713d06cfee39a0210ee95",
+      "size": 91596706,
+      "extract_dir": "./usr/local/cuda-13.5/compat_orin/",
+      "target_dir": "compat/aarch64"
+    },
+    {
+      "package": "libcublas-dev-13-5",
+      "version": "13.10.0.20-1",
+      "arch": "arm64",
+      "filename": "libcublas-dev-13-5_13.10.0.20-1_arm64.deb",
+      "sha256": "e2abf0c98b7283598265f69c86345c8f7074b124a98283c8b1198ca57ecdf029",
+      "size": 586480430,
+      "headers_only": true,
+      "members": {
+        "cublasLt.h": "./usr/local/cuda-13.5/targets/sbsa-linux/include/cublasLt.h",
+        "cublas_api.h": "./usr/local/cuda-13.5/targets/sbsa-linux/include/cublas_api.h",
+        "cublas_v2.h": "./usr/local/cuda-13.5/targets/sbsa-linux/include/cublas_v2.h"
+      }
+    }
+  ],
+  "pypi": [
+    {
+      "name": "nvidia-cuda-nvcc",
+      "version": "13.5.37",
+      "purpose": "宿主机 nvcc（交叉编译用），提供 bin/nvcc 与 include/"
+    },
+    {
+      "name": "nvidia-cuda-crt",
+      "version": "13.5.37",
+      "purpose": "宿主机 device 头与 crt"
+    }
+  ],
+  "install": {
+    "runtime_dir": "runtime/aarch64",
+    "include_dir": "include",
+    "compat_dir": "compat/aarch64"
+  },
+  "symlinks": {
+    "runtime/aarch64": [
+      [
+        "libcudart.so",
+        "libcudart.so.13"
+      ],
+      [
+        "libcudart.so.13",
+        "libcudart.so.13.5.37"
+      ],
+      [
+        "libcublas.so",
+        "libcublas.so.13"
+      ],
+      [
+        "libcublas.so.13",
+        "libcublas.so.13.10.0.20"
+      ],
+      [
+        "libcublasLt.so",
+        "libcublasLt.so.13"
+      ],
+      [
+        "libcublasLt.so.13",
+        "libcublasLt.so.13.10.0.20"
+      ]
+    ]
+  },
+  "known_issues": [
+    "nvcc 13.5.37 自带 include/ 的 cuBLAS 头实际为 13.1.x，缺 grouped GEMM API（cublasLtGroupedMatrixLayoutCreate 等）",
+    "链接 compat 垫片时 libcuda.so.1 对 NvRmGpu*/NvRmSync* 有强外部依赖，需 -Xlinker --allow-shlib-undefined",
+    "静态 cudart 与共享 cuBLAS 混用会失败，必须 --cudart=shared"
+  ]
+}

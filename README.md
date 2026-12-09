@@ -12,6 +12,7 @@
 
 | 日期 | 主要节点 |
 |------|---------|
+| **2026-12-09** | **🚀 CUDA 13.5 全栈入库（13.2 底座的升级线）** — cudart 13.5.37 + cuBLAS(Lt) 13.10.0.20 + 驱动垫片 620.52（aarch64/sm_110），四板实测 63/63 kernel + 逐 token 11/11 bit-exact；与 Edge-LLM APEX 35B TRT 11.5 线（95.0 t/s）所用库栈逐件同源 → [docs/11-cuda132-shared-base/stack-13.5](docs/11-cuda132-shared-base/stack-13.5/README.md)；完整可复现栈见 [isenlink/thor-edge-llm-cu13-trt](https://github.com/isenlink/thor-edge-llm-cu13-trt/tree/main/cuda13-stack) |
 | **2026-11-07** | **vLLM 0.32 cu13 线增量：三臂投机 + 全模态 + 256K 验收**（AR/MTP/DFlash2 三臂全表，≥200K DFlash2 反超 MTP +23%；文字+视觉多模态两臂过；池 50G；256K 起服 5min）→ [docs/11-cuda132-shared-base/vllm032-line](docs/11-cuda132-shared-base/vllm032-line/vllm032-cu13-deployment.md) |
 | **2026-10-25** | **vLLM 0.32 · CUDA 13 生产部署线**（thor05:8081 现役，断电重启 runbook + JIT 编译纪律 + 100K 验收基准）→ [docs/11-cuda132-shared-base/vllm032-line](docs/11-cuda132-shared-base/vllm032-line/vllm032-cu13-deployment.md) |
 | **2026-10-22** | **🚀 CUDA 13.2 共用底座（统一底座）** — LLM / H3 / Image / vLLM 四线共用，**后续所有部署基于此底座** → [docs/11-cuda132-shared-base](docs/11-cuda132-shared-base/README.md) |
@@ -145,7 +146,7 @@ docs/
   08-prebuilt-server/     **预编译服务端配套**：完整源码补丁集（pin 72797e89 + 12 补丁 + 4 新增 FP8 源文件）、交叉编译配方、启动脚本、128K/200K 实测读数、9 t/s 排障清单、精度自检（**二进制本体走网盘分发，见该目录 README**）
   09-thor-hardware-unlock/ **Thor 硬件解锁 / 保电（拆车件台架）**：断电睡眠循环的机制与方向性说明（双闸门模型、四种方法并列），只讲方向不含可照抄的操作参数
   10-power-loss-self-healing/ **断电自愈（板内钩子链方案）**：借用原厂开机脚本槽位实现零人工介入恢复（七个恢复步骤、网络修复两个坑、本地模型服务托管）；**含 [交给 AI 执行的复现手册](docs/10-power-loss-self-healing/AI-REPRODUCTION-GUIDE.md) + 探测/恢复/钩子三个可直接使用的脚本**
-  11-cuda132-shared-base/ **CUDA 13.2 共用底座（10-22）**：forward-compat 驱动 + 13.2 runtime + 原生 sm_110a llama.cpp 二进制（LLM/H3/Image/vLLM 四线共用，方法致谢 souyou233）；底座走 ModelScope，本文档含部署步骤/实测/边界
+  11-cuda132-shared-base/ **CUDA 13.2 共用底座（10-22）**：forward-compat 驱动 + 13.2 runtime + 原生 sm_110a llama.cpp 二进制（LLM/H3/Image/vLLM 四线共用，方法致谢 souyou233）；底座走 ModelScope，本文档含部署步骤/实测/边界；**内含 stack-13.5/ 子目录 = CUDA 13.5 全栈升级线（12-09 入库：cudart 13.5.37 + cuBLAS(Lt) 13.10.0.20 + 垫片 620.52，四板实测，与 Edge-LLM TRT 11.5 线库栈同源）**
 scripts/                  板端/主机实用脚本（串口探测、GPU 池检查、B3 kernel microbench 全家桶）；
                           tcgen05 实验线的代码级整理包在 `tcgen05` 分支（实验未定论，不进主线）
 ```
