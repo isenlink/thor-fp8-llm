@@ -7,7 +7,7 @@ For the separate vLLM 0.32 / SM101 qualification, MTP sweep, and concurrency mea
 > methodology remain reference-worthy. The current active deployment on the local Thor hosts
 > (Qwen4-35B-A3B 256K multimodal + In-Flight Batching, CUDA 13.5 stack) lives in
 > **[isenlink/thor-edge-llm-cu13-trt](https://github.com/isenlink/thor-edge-llm-cu13-trt)**;
-> the standard-weight mirror is at **[ModelScope navyyang/qwen4-35b-a3b-thor-deploy](https://www.modelscope.cn/models/navyyang/qwen4-35b-a3b-thor-deploy)**.
+> standard weights come directly from **[HF Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)** (Apache-2.0 official open release; no mirror needed).
 
 > 🚀 **Unified base · CUDA 13.2 shared base (2026-10-22)** — the common foundation for the
 > LLM / H3 / Image / vLLM lines; **all future deployments build on it**. Method credited to

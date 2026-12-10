@@ -6,7 +6,7 @@
 > Qwen3.8 系列）为**历史评测线保留**，其数据与方法论仍有参考价值。当前本地 Thor 主机
 > 的现役部署（Qwen4-35B-A3B 256K 多模态 + In-Flight Batching，CUDA 13.5 栈）见
 > **[isenlink/thor-edge-llm-cu13-trt](https://github.com/isenlink/thor-edge-llm-cu13-trt)**；
-> 标准版权重镜像见 **[ModelScope navyyang/qwen4-35b-a3b-thor-deploy](https://www.modelscope.cn/models/navyyang/qwen4-35b-a3b-thor-deploy)**。
+> 标准版权重直接取 **[HF Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)**（Apache-2.0 官方开源，无需镜像）。
 
 > 🚀 **统一底座 · CUDA 13.2 共用底座（2026-10-22）** — LLM / H3 / Image / vLLM 四条部署线的共同基础，
 > **后续所有部署都基于此底座**。方法致谢 [souyou233 (EnkiMa)](https://github.com/souyou233)。
