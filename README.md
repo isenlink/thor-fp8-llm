@@ -173,4 +173,4 @@ scripts/                  板端/主机实用脚本（串口探测、GPU 池检�
 
 ## License
 
-MIT — 见 [LICENSE](LICENSE)。
+MIT — 见 [LICENSE](LICENSE)。本仓文档与脚本为 MIT；仓内引用的 llama.cpp / vLLM 等上游组件沿用各自上游许可；NVIDIA 专有件与模型权重不在本仓发布范围。

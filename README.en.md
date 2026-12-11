@@ -193,4 +193,4 @@ done before going public.
 
 ## License
 
-MIT (TBD)
+MIT — see [LICENSE](LICENSE). Repo docs/scripts are MIT; upstream components (llama.cpp / vLLM etc.) keep their own upstream licenses; NVIDIA proprietary parts and model weights are not redistributed here.
