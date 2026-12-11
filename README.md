@@ -1,39 +1,30 @@
 # NVIDIA DRIVE Thor (Tegra264) LLM Deployment Notes / 车规域控本地大模型部署实战笔记
 
-本轮 vLLM 0.32 / SM101 独立测试、MTP 与并发验证见 [vLLM 0.32 优化记录](docs/09-vllm032-sm101/README.md)，与下方 llama.cpp 历史数据分别解读。
-
-> 📌 **现役部署已升级到 Qwen4-35B-A3B（2026-12-09）** — 本仓（llama.cpp / vLLM 0.32 /
-> Qwen3.8 系列）为**历史评测线保留**，其数据与方法论仍有参考价值。当前本地 Thor 主机
-> 的现役部署（Qwen4-35B-A3B 256K 多模态 + In-Flight Batching，CUDA 13.5 栈）见
-> **[isenlink/thor-edge-llm-cu13-trt](https://github.com/isenlink/thor-edge-llm-cu13-trt)**；
+> **一句话**：NVIDIA DRIVE Thor（Tegra264 / DriveOS 7.0.3，民间首套从零到生产）上
+> **llama.cpp / vLLM 本地 LLM 部署的全链路实战笔记**——交叉编译、NVFP4 量化、投机解码、
+> 大页池、断电自愈、CUDA 13 底座，全部实测数据与踩坑记录。
+>
+> **本仓是历史评测线保留**（llama.cpp / vLLM 0.32 / Qwen3.8 系列）：数据与方法论仍有参考价值。
+> **现役生产部署**（Qwen4-35B-A3B 256K 多模态，纯 C++ 引擎）已迁至
+> **[isenlink/thor-pico-qwen4-mm](https://github.com/isenlink/thor-pico-qwen4-mm)**（预构建件见其
+> [Release `v0.6.0-cu135u1-thor`](https://github.com/isenlink/thor-pico-qwen4-mm/releases/tag/v0.6.0-cu135u1-thor)）；
 > 标准版权重直接取 **[HF Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)**（Apache-2.0 官方开源，无需镜像）。
 
-> 🚀 **统一底座 · CUDA 13.2 共用底座（2026-10-22）** — LLM / H3 / Image / vLLM 四条部署线的共同基础，
-> **后续所有部署都基于此底座**。方法致谢 [souyou233 (EnkiMa)](https://github.com/souyou233)。
->
-> - **部署文档**：<https://github.com/isenlink/thor-fp8-llm/blob/main/docs/11-cuda132-shared-base/README.md>
-> - **底座二进制（ModelScope）**：<https://www.modelscope.cn/models/navyyang/thor-cuda132-shared>
+---
 
-## Timeline / 时间线（主要节点）
+## 从这里开始（目录索引）
 
-| 日期 | 主要节点 |
-|------|---------|
-| **2026-12-09** | **🚀 CUDA 13.5 全栈入库（13.2 底座的升级线）** — cudart 13.5.37 + cuBLAS(Lt) 13.10.0.20 + 驱动垫片 620.52（aarch64/sm_110），四板实测 63/63 kernel + 逐 token 11/11 bit-exact；与 Edge-LLM APEX 35B TRT 11.5 线（95.0 t/s）所用库栈逐件同源 → [docs/11-cuda132-shared-base/stack-13.5](docs/11-cuda132-shared-base/stack-13.5/README.md)；完整可复现栈见 [isenlink/thor-edge-llm-cu13-trt](https://github.com/isenlink/thor-edge-llm-cu13-trt/tree/main/cuda13-stack) |
-| **2026-11-07** | **vLLM 0.32 cu13 线增量：三臂投机 + 全模态 + 256K 验收**（AR/MTP/DFlash2 三臂全表，≥200K DFlash2 反超 MTP +23%；文字+视觉多模态两臂过；池 50G；256K 起服 5min）→ [docs/11-cuda132-shared-base/vllm032-line](docs/11-cuda132-shared-base/vllm032-line/vllm032-cu13-deployment.md) |
-| **2026-10-25** | **vLLM 0.32 · CUDA 13 生产部署线**（thor05:8081 现役，断电重启 runbook + JIT 编译纪律 + 100K 验收基准）→ [docs/11-cuda132-shared-base/vllm032-line](docs/11-cuda132-shared-base/vllm032-line/vllm032-cu13-deployment.md) |
-| **2026-10-22** | **🚀 CUDA 13.2 共用底座（统一底座）** — LLM / H3 / Image / vLLM 四线共用，**后续所有部署基于此底座** → [docs/11-cuda132-shared-base](docs/11-cuda132-shared-base/README.md) |
-| 2026-10-22 | H3 线：CUDA13 前向兼容已成功复现（Thor02:8189，ComfyUI cu130，8 步 LoRA **3.63×**） |
-| 2026-10-22 | vLLM 0.32 / SM101 优化验证并入 main |
-| 2026-10-21 | vLLM 0.32 / SM101 优化验证（测试节点，未作生产升级） |
-| 2026-10-07 | 四模型 256K 同档横比 |
-| 2026-10-01 | vLLM-P3 生产定稿 + T4/ARES 定案版（262K + DFlash2 + mmproj） |
-| 2026-09-30 | 200K 空答定案 → 改 vLLM-P3 路线 |
-| 2026-09-26~29 | GPU 大页池 52/54/56G，50G 档定案 |
-| 2026-09-23 | Occamy-1.0 200K KV 实测 |
-| 2026-09-19 | FP8 快路服务端（网盘分发） |
-| 2026-09-16 | sm_101a 硬件实测 + DFlash2 修订 + KV 256K + 投机配方 + 多 slot 并发 |
-| 2026-09-15 | Qwen3.6-35B-A3B MoE + 投机解码矩阵 |
-| 2026-09-11 | 交叉编译打通（91 个 ARM64 二进制）+ NVFP4 26.48 t/s |
+| 你想要 | 去哪 |
+|---|---|
+| 遇到问题排障（30 条踩坑速查，含报错原文） | **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** ← 优先看这个 |
+| 看关键实测数据总表 | [Key results](#key-results--关键实测结果) |
+| 拿 CUDA 13 底座（四线共用） | [docs/11-cuda132-shared-base](docs/11-cuda132-shared-base/README.md)（含 stack-13.5 升级线） |
+| 拿预编译二进制（llama.cpp / vLLM 两条线） | [预编译二进制快速下载](#-预编译二进制快速下载) |
+| 看 NVFP4 量化与投机解码全部实验记录 | [docs/04](docs/04-nvfp4-optimization/)（含失败实验与否决路线） |
+| 看大页池扩容/内存增长/断电自愈 | [docs/05](docs/05-system-tuning/) · [docs/10](docs/10-power-loss-self-healing/) |
+| 看历史时间线 | [Timeline](#timeline--时间线主要节点) |
+| 板端环境/交叉编译/模型转换 | [docs/01](docs/01-hardware-recon/) · [docs/02](docs/02-cross-compile/) · [docs/03](docs/03-model-conversion/) |
+| 英文版本 | [README.en.md](README.en.md) |
 
 > 民间实测记录：在 NVIDIA DRIVE Thor 域控板（p3960-0010 / Tegra264, sm_101a, DriveOS 7.0.3, CUDA 12.8）上
 > 从零部署 llama.cpp GPU 推理并调优至 NVFP4 量化路线的全过程。
@@ -41,8 +32,6 @@
 > Grassroots field notes: deploying and optimizing llama.cpp GPU inference on an
 > NVIDIA DRIVE Thor automotive domain controller, from cross-compilation to
 > NVFP4 quantization, all numbers measured on real hardware.
->
-> [English version / 英文版本](README.en.md)
 
 > 📦 **两条部署线 / Two stacks**：本页（main）= **llama.cpp 线**；同板 **vLLM 线**（262144 长上下文 /
 > 2 并发 / MTP 投机 / 多模态，10-01 生产定稿）在
@@ -66,6 +55,27 @@ DRIVE Thor 的民间本地 LLM 部署资料几乎为零：官方只提供 DriveO
 > **🔧 遇到问题请先看 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)** —
 > 按症状索引的踩坑速查表，收录 30 条实际踩过的坑（含英文报错原文，便于搜索命中），
 > 覆盖交叉编译、模型转换、推理调优、系统/挂载四大类。
+
+## Timeline / 时间线（主要节点）
+
+| 日期 | 主要节点 |
+|------|---------|
+| **2026-12-09** | **🚀 CUDA 13.5 全栈入库（13.2 底座的升级线）** — cudart 13.5.37 + cuBLAS(Lt) 13.10.0.20 + 驱动垫片 620.52（aarch64/sm_110），四板实测 63/63 kernel + 逐 token 11/11 bit-exact；与 Edge-LLM APEX 35B TRT 11.5 线（95.0 t/s）所用库栈逐件同源 → [docs/11-cuda132-shared-base/stack-13.5](docs/11-cuda132-shared-base/stack-13.5/README.md)；完整可复现栈见 [isenlink/thor-edge-llm-cu13-trt](https://github.com/isenlink/thor-edge-llm-cu13-trt/tree/main/cuda13-stack) |
+| **2026-11-07** | **vLLM 0.32 cu13 线增量：三臂投机 + 全模态 + 256K 验收**（AR/MTP/DFlash2 三臂全表，≥200K DFlash2 反超 MTP +23%；文字+视觉多模态两臂过；池 50G；256K 起服 5min）→ [docs/11-cuda132-shared-base/vllm032-line](docs/11-cuda132-shared-base/vllm032-line/vllm032-cu13-deployment.md) |
+| **2026-10-25** | **vLLM 0.32 · CUDA 13 生产部署线**（thor05:8081 现役，断电重启 runbook + JIT 编译纪律 + 100K 验收基准）→ [docs/11-cuda132-shared-base/vllm032-line](docs/11-cuda132-shared-base/vllm032-line/vllm032-cu13-deployment.md) |
+| **2026-10-22** | **🚀 CUDA 13.2 共用底座（统一底座）** — LLM / H3 / Image / vLLM 四线共用，**后续所有部署基于此底座** → [docs/11-cuda132-shared-base](docs/11-cuda132-shared-base/README.md) |
+| 2026-10-22 | H3 线：CUDA13 前向兼容已成功复现（Thor02:8189，ComfyUI cu130，8 步 LoRA **3.63×**） |
+| 2026-10-22 | vLLM 0.32 / SM101 优化验证并入 main |
+| 2026-10-21 | vLLM 0.32 / SM101 优化验证（测试节点，未作生产升级） |
+| 2026-10-07 | 四模型 256K 同档横比 |
+| 2026-10-01 | vLLM-P3 生产定稿 + T4/ARES 定案版（262K + DFlash2 + mmproj） |
+| 2026-09-30 | 200K 空答定案 → 改 vLLM-P3 路线 |
+| 2026-09-26~29 | GPU 大页池 52/54/56G，50G 档定案 |
+| 2026-09-23 | Occamy-1.0 200K KV 实测 |
+| 2026-09-19 | FP8 快路服务端（网盘分发） |
+| 2026-09-16 | sm_101a 硬件实测 + DFlash2 修订 + KV 256K + 投机配方 + 多 slot 并发 |
+| 2026-09-15 | Qwen3.6-35B-A3B MoE + 投机解码矩阵 |
+| 2026-09-11 | 交叉编译打通（91 个 ARM64 二进制）+ NVFP4 26.48 t/s |
 
 ## Hardware / 硬件
 
@@ -102,7 +112,7 @@ DRIVE Thor 的民间本地 LLM 部署资料几乎为零：官方只提供 DriveO
 | GPU 大页池 | 20G → 42G → 46G，2026-09-26 三板再扩 **52/54/56G**（先开 swap 再扩池；池全空闲时 live 一轮直达，碎片天花板只在池被占用时出现）；⚠️ **只能扩不能缩**（缩池会导致 `unable to allocate CUDA0 buffer`，A/B 实测）；⚠️ **56G 档实测拉不动 27B 级长上下文 LLM**——两块板、常驻与按需拉起同崩 `CUDA error: out of memory`（宿主天花板 1.7G，与生命周期无关）；⚠️ **v2.3（2026-09-29）：54G 档也有边界**——主模型叠加 mmproj+draft 后宿主峰值 3.49G→5.28G，54G 天花板 ~4G 装不下，CUDA OOM 崩溃循环 845 次；降到 **50G 档一次加载成功**（33-35 t/s 稳定服务）⇒ **跑多组件推理管线的池上限 = 50G，宿主工作集按全部组件峰值算**；**同档跑 MiniMax-H3 扩散可行**（43.0 GB 权重全在池、引擎自报 RAM 0.00MB）⇒ 档位划界 = 负载宿主工作集，见 05 目录 |
 | 满载温度 | 72–74°C（被动散热，稳定） |
 
-## Repo structure / 目录结构（整理中）
+## Repo structure / 目录结构
 
 ### ⚡ 预编译二进制快速下载
 
